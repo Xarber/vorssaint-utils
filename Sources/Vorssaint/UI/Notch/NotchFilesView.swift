@@ -267,7 +267,11 @@ struct NotchFilesView: View {
                 .popover(isPresented: $showingActions) { fileActions.padding(14).frame(width: 270) }
             }
             NotchIconButton(symbol: "dot.radiowaves.left.and.right", title: "AirDrop") {
-                service.airDropShelfFiles(shelf.fileURLsForActions())
+                guard let origin = shareAnchor.origin else { return }
+                shelf.resolveActionFiles(.shareSheet, from: origin) { urls in
+                    guard !urls.isEmpty else { return }
+                    service.airDropShelfFiles(urls)
+                }
             }
             .disabled(!shelf.hasFilesForActions)
             NotchIconButton(symbol: "square.and.arrow.up", title: l10n.s.shelfActionShare) {
