@@ -116,3 +116,9 @@ publishes an immutable release. Confirm publication succeeded; a pushed tag alon
 is not a published version. Beta releases remain prereleases and do not replace
 the latest stable release or its Homebrew cask. Do not move published tags or
 replace published artifacts.
+
+## Fork updates
+
+The app checks releases on `Xarber/vorssaint-utils`. The protected Release workflow signs and notarizes the app and DMG using the fork’s configured Developer ID team. Set `VORSSAINT_SIGNING_TEAM_ID` in GitHub Actions and use the existing protected release-signing secrets for the Developer ID certificate and notarization. The build records that team identifier for in-app verification of both downloaded assets. Local builds without a configured release signer can open the fork’s release page when an update is offered.
+
+The public app uses `Vorssaint.app` and bundle identifier `com.vorssaint.utils`. macOS evaluates the signature separately for protected permissions. A build signed by a different team may need new permission grants.
