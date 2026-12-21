@@ -2489,7 +2489,7 @@ final class NotchService: ObservableObject {
         var destinations: [NotchFileDropDestination] = [.shelf]
         if airDropPresenter.canOffer(pasteboard) {
             destinations.append(.airDrop)
-#if VORSSAINT_DEVELOPMENT
+#if VORSSAINT_DEVELOPMENT || VORSSAINT_FORK_INTEGRATIONS
             let urls = ShelfService.shared.fileURLs(from: pasteboard)
             if NearbyFeatureLifecycle.canStage(urls) { destinations.append(.nearby) }
 #endif
@@ -2547,7 +2547,7 @@ final class NotchService: ObservableObject {
         case .airDrop:
             accepted = airDropPresenter.accept(pasteboard) { [weak self] in self?.canAcceptFileDrop == true }
         case .nearby:
-#if VORSSAINT_DEVELOPMENT
+#if VORSSAINT_DEVELOPMENT || VORSSAINT_FORK_INTEGRATIONS
             accepted = LocalSendSession.shared.stage(ShelfService.shared.fileURLs(from: pasteboard))
 #else
             accepted = false
