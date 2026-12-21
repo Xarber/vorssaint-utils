@@ -788,6 +788,14 @@ cp Resources/agent-prices.json "$STAGE/Contents/Resources/agent-prices.json"
 cp Resources/com.vorssaint.utils.fan-control.plist \
     "$STAGE/Contents/Library/LaunchDaemons/$FAN_HELPER_ID.plist"
 cp Resources/Info.plist "$STAGE/Contents/Info.plist"
+if (( ! DEV )) && [[ -n "${VORSSAINT_SIGNING_TEAM_ID:-}" ]]; then
+    if [[ ! "$VORSSAINT_SIGNING_TEAM_ID" =~ '^[A-Z0-9]{10}$' ]]; then
+        echo "VORSSAINT_SIGNING_TEAM_ID must be a 10-character Apple Team ID." >&2
+        exit 1
+    fi
+    /usr/libexec/PlistBuddy -c "Add :VorssaintUpdateTeamIdentifier string $VORSSAINT_SIGNING_TEAM_ID" \
+        "$STAGE/Contents/Info.plist"
+fi
 FINDER_EXTENSION="$STAGE/Contents/PlugIns/VorssaintFinderNewFile.appex"
 mkdir -p "$FINDER_EXTENSION/Contents/MacOS" "$FINDER_EXTENSION/Contents/Resources"
 cp build/VorssaintFinderNewFile "$FINDER_EXTENSION/Contents/MacOS/"

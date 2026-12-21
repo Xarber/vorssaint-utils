@@ -17,11 +17,11 @@ jobs:
   preflight:
     name: Verify trusted release ref
     if: >-
-      github.repository == 'vorssaint/vorssaint-utils' &&
+      github.repository == 'Xarber/vorssaint-utils' &&
       github.event_name == 'push' &&
       github.ref_type == 'tag' &&
-      github.actor == 'vorssaint' &&
-      github.triggering_actor == 'vorssaint'
+      github.actor == 'Xarber' &&
+      github.triggering_actor == 'Xarber'
     runs-on: macos-26
     timeout-minutes: 30
     permissions:
@@ -74,14 +74,16 @@ jobs:
     needs: preflight
     if: >-
       needs.preflight.result == 'success' &&
-      github.repository == 'vorssaint/vorssaint-utils' &&
+      github.repository == 'Xarber/vorssaint-utils' &&
       github.event_name == 'push' &&
       github.ref_type == 'tag' &&
-      github.actor == 'vorssaint' &&
-      github.triggering_actor == 'vorssaint'
+      github.actor == 'Xarber' &&
+      github.triggering_actor == 'Xarber'
     runs-on: macos-26
     timeout-minutes: 30
     environment: release-signing
+    env:
+      VORSSAINT_SIGNING_TEAM_ID: ${{ vars.VORSSAINT_SIGNING_TEAM_ID }}
     outputs:
       commit_sha: ${{ steps.source.outputs.commit_sha }}
       prerelease: ${{ steps.notes.outputs.prerelease }}
@@ -120,11 +122,16 @@ jobs:
         run: ./Tools/ci-setup-signing.sh
 
       - name: Build
-        run: ./build.sh
+        run: |
+          if [[ ! "$VORSSAINT_SIGNING_TEAM_ID" =~ ^[A-Z0-9]{10}$ ]]; then
+            echo "Configure VORSSAINT_SIGNING_TEAM_ID for the fork's Developer ID team." >&2
+            exit 1
+          fi
+          ./build.sh
 
       - name: Verify release signature
         run: |
-          REQUIREMENT='identifier "com.vorssaint.utils" and anchor apple generic and certificate leaf[subject.OU] = "3D485NHW29"'
+          REQUIREMENT="identifier \"com.vorssaint.utils\" and anchor apple generic and certificate leaf[subject.OU] = \"$VORSSAINT_SIGNING_TEAM_ID\""
           codesign --verify --deep --strict -R="$REQUIREMENT" build/stage/Vorssaint.app
 
       - name: Selftest
@@ -144,9 +151,10 @@ jobs:
       - name: Sign DMG
         run: |
           DMG=$(ls dist/*.dmg | head -1)
-          codesign --force --timestamp \
-            --sign 'Developer ID Application: Pedro Gomes (3D485NHW29)' "$DMG"
-          REQUIREMENT='anchor apple generic and certificate leaf[subject.OU] = "3D485NHW29"'
+          identity=$(security find-identity -v -p codesigning | awk -v team="($VORSSAINT_SIGNING_TEAM_ID)" '/Developer ID Application:/ && index($0, team) { print $2; exit }')
+          test -n "$identity"
+          codesign --force --timestamp --sign "$identity" "$DMG"
+          REQUIREMENT="anchor apple generic and certificate leaf[subject.OU] = \"$VORSSAINT_SIGNING_TEAM_ID\""
           codesign --verify --strict -R="$REQUIREMENT" "$DMG"
 
       - name: Notarize DMG
@@ -170,7 +178,7 @@ jobs:
             fi
             if [[ ! -s "$TARGET" ]]; then
               echo "Missing required showcase media: $TARGET" >&2
-              echo "The app expects https://github.com/vorssaint/vorssaint-utils/releases/download/v3.1.4/$ASSET" >&2
+              echo "The app expects https://github.com/Xarber/vorssaint-utils/releases/download/v3.1.4/$ASSET" >&2
               exit 1
             fi
           fi
@@ -178,7 +186,7 @@ jobs:
       - name: Verify notarization
         run: |
           DMG=$(ls dist/*.dmg | head -1)
-          DMG_REQUIREMENT='anchor apple generic and certificate leaf[subject.OU] = "3D485NHW29"'
+          DMG_REQUIREMENT="anchor apple generic and certificate leaf[subject.OU] = \"$VORSSAINT_SIGNING_TEAM_ID\""
           codesign --verify --strict -R="$DMG_REQUIREMENT" "$DMG"
           xcrun stapler validate "$DMG"
           MP=$(mktemp -d)
@@ -190,7 +198,7 @@ jobs:
           hdiutil attach -nobrowse -readonly -mountpoint "$MP" "$DMG"
           spctl -a -t exec -vv "$MP/Vorssaint.app" 2>&1 | tee /tmp/spctl.txt
           grep -q "source=Notarized Developer ID" /tmp/spctl.txt
-          REQUIREMENT='identifier "com.vorssaint.utils" and anchor apple generic and certificate leaf[subject.OU] = "3D485NHW29"'
+          REQUIREMENT="identifier \"com.vorssaint.utils\" and anchor apple generic and certificate leaf[subject.OU] = \"$VORSSAINT_SIGNING_TEAM_ID\""
           codesign --verify --deep --strict -R="$REQUIREMENT" "$MP/Vorssaint.app"
           xcrun stapler validate "$MP/Vorssaint.app"
 
@@ -252,11 +260,11 @@ jobs:
     needs: release
     if: >-
       needs.release.result == 'success' &&
-      github.repository == 'vorssaint/vorssaint-utils' &&
+      github.repository == 'Xarber/vorssaint-utils' &&
       github.event_name == 'push' &&
       github.ref_type == 'tag' &&
-      github.actor == 'vorssaint' &&
-      github.triggering_actor == 'vorssaint'
+      github.actor == 'Xarber' &&
+      github.triggering_actor == 'Xarber'
     runs-on: macos-26
     timeout-minutes: 10
     permissions:

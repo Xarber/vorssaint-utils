@@ -7,8 +7,15 @@ import Foundation
 enum AppInfo {
     static let name = "Vorssaint"
     static let copyright = "© 2026 Vorssaint"
-    static let websiteURL = URL(string: "https://vorssaint.com")!
-    static let repositoryURL = URL(string: "https://github.com/vorssaint/vorssaint-utils")!
+    static let repositorySlug = "Xarber/vorssaint-utils"
+    static let repositoryURL = URL(string: "https://github.com/\(repositorySlug)")!
+    static let websiteURL = repositoryURL
+
+    static var updateTeamIdentifier: String? {
+        let value = Bundle.main.object(forInfoDictionaryKey: "VorssaintUpdateTeamIdentifier") as? String
+        guard let value, value.range(of: "^[A-Z0-9]{10}$", options: .regularExpression) != nil else { return nil }
+        return value
+    }
     static let coffeeURL = URL(string: "https://buymeacoffee.com/vorssaint")!
     static let discordURL = URL(string: "https://discord.gg/M6BwWH4BJp")!
     static let socialURL = URL(string: "https://x.com/vorssaint")!
