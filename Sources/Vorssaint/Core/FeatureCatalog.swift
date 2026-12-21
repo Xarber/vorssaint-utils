@@ -224,7 +224,7 @@ extension AppFeature {
     var isBeta: Bool { self == .fanControl || self == .killProcess }
 
     var isSupportedInBuild: Bool {
-#if VORSSAINT_DEVELOPMENT
+#if VORSSAINT_DEVELOPMENT || VORSSAINT_FORK_INTEGRATIONS
         true
 #else
         self != .localSend && self != .quickShare && self != .androidTransfer

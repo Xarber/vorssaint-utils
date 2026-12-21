@@ -17,7 +17,7 @@ struct NotchFilesView: View {
     @State private var supportedTools: [MediaTool] = []
     @State private var showingActions = false
     @State private var outputPanel: NSSavePanel?
-#if VORSSAINT_DEVELOPMENT
+#if VORSSAINT_DEVELOPMENT || VORSSAINT_FORK_INTEGRATIONS
     @ObservedObject private var nearby = LocalSendSession.shared
 #endif
     @Environment(\.notchSettingsPreview) private var preview
@@ -129,7 +129,7 @@ struct NotchFilesView: View {
     }
 
     private var showsNearby: Bool {
-#if VORSSAINT_DEVELOPMENT
+#if VORSSAINT_DEVELOPMENT || VORSSAINT_FORK_INTEGRATIONS
         !preview && (nearby.offer != nil || !nearby.files.isEmpty)
 #else
         false
@@ -137,7 +137,7 @@ struct NotchFilesView: View {
     }
 
     @ViewBuilder private var nearbyPanel: some View {
-#if VORSSAINT_DEVELOPMENT
+#if VORSSAINT_DEVELOPMENT || VORSSAINT_FORK_INTEGRATIONS
         ScrollView {
             NearbyTransferControls(session: nearby, compact: true)
             if NearbyFeatureLifecycle.hasQuickShare, !nearby.files.isEmpty, !nearby.sending {

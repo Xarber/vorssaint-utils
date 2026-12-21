@@ -35,7 +35,7 @@ final class ShelfSharePresenter: NSObject, NSSharingServicePickerDelegate {
 
     func sharingServicePicker(_ picker: NSSharingServicePicker, sharingServicesForItems items: [Any],
                               proposedSharingServices proposed: [NSSharingService]) -> [NSSharingService] {
-#if VORSSAINT_DEVELOPMENT
+#if VORSSAINT_DEVELOPMENT || VORSSAINT_FORK_INTEGRATIONS
         let files = items.compactMap { $0 as? URL }.filter(\.isFileURL)
         guard AppFeature.localSend.isAvailable, LocalSendSession.available, !files.isEmpty, files.count == items.count,
               let icon = NSImage(systemSymbolName: "point.3.connected.trianglepath.dotted",

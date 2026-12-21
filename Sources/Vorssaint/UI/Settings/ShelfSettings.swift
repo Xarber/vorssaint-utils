@@ -41,7 +41,7 @@ struct ShelfSettings: View {
                 }
             }
 
-#if VORSSAINT_DEVELOPMENT
+#if VORSSAINT_DEVELOPMENT || VORSSAINT_FORK_INTEGRATIONS
             TransferFeatureSettings()
 #endif
             Section(l10n.s.shelfHowTitle) {

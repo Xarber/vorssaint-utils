@@ -73,7 +73,12 @@ private extension ConnectedDevicesFeatureStrings {
         unnamedDevice: "USB-apparaat",
         menuBarLabel: "USB",
         oneConnected: "1 apparaat verbonden",
-        devicesConnectedFormat: "%d apparaten verbonden"
+        devicesConnectedFormat: "%d apparaten verbonden",
+        cableDetails: "USB-C-kabelgegevens",
+        portFormat: "USB-C-poort %d",
+        cableRating: "Kabelspecificatie",
+        usbLink: "USB-verbinding",
+        selectedPower: "Geselecteerd vermogen"
     )
 
     static let ptBR = ConnectedDevicesFeatureStrings(
@@ -143,7 +148,12 @@ private extension ConnectedDevicesFeatureStrings {
         unnamedDevice: "Dispositiu USB",
         menuBarLabel: "USB",
         oneConnected: "1 dispositiu connectat",
-        devicesConnectedFormat: "%d dispositius connectats"
+        devicesConnectedFormat: "%d dispositius connectats",
+        cableDetails: "Detalls del cable USB-C",
+        portFormat: "Port USB-C %d",
+        cableRating: "Especificació del cable",
+        usbLink: "Connexió USB",
+        selectedPower: "Potència seleccionada"
     )
     static let sk = ConnectedDevicesFeatureStrings(
         title: "Pripojené zariadenia",
@@ -167,7 +177,12 @@ private extension ConnectedDevicesFeatureStrings {
         unnamedDevice: "Zařízení USB",
         menuBarLabel: "USB",
         oneConnected: "1 připojené zařízení",
-        devicesConnectedFormat: "Připojená zařízení: %d"
+        devicesConnectedFormat: "Připojená zařízení: %d",
+        cableDetails: "Podrobnosti kabelu USB-C",
+        portFormat: "Port USB-C %d",
+        cableRating: "Specifikace kabelu",
+        usbLink: "Připojení USB",
+        selectedPower: "Zvolený výkon"
     )
 
     static let de = ConnectedDevicesFeatureStrings(

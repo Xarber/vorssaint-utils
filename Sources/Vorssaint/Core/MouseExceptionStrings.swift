@@ -375,6 +375,27 @@ extension FeatureStrings {
             inherited: "Use global setting",
             system: "Use macOS direction",
             reversed: "Reverse")
+        case .nl: return MouseScrollProfileStrings(
+            title: "Scrolrichting per app",
+            description: "Elke as kan de algemene instelling volgen of een eigen richting gebruiken. App-uitzonderingen blijven gelden.",
+            edit: "Wijzig",
+            inherited: "Gebruik algemene instelling",
+            system: "Gebruik macOS-richting",
+            reversed: "Keer om")
+        case .ca: return MouseScrollProfileStrings(
+            title: "Direcció de desplaçament per app",
+            description: "Cada eix pot seguir el valor general o fer servir una direcció pròpia. Es mantenen les excepcions.",
+            edit: "Edita",
+            inherited: "Fes servir el valor general",
+            system: "Fes servir la direcció del macOS",
+            reversed: "Inverteix")
+        case .cs: return MouseScrollProfileStrings(
+            title: "Směr posouvání podle aplikace",
+            description: "Každá osa může používat globální nastavení nebo vlastní směr. Výjimky pro aplikace zůstávají v platnosti.",
+            edit: "Upravit",
+            inherited: "Použít globální nastavení",
+            system: "Použít směr macOS",
+            reversed: "Obrátit")
         case .ptBR: return MouseScrollProfileStrings(
             title: "Direção de rolagem por app",
             description: "Cada eixo pode seguir o ajuste global ou ter uma direção própria. As exceções continuam valendo.",

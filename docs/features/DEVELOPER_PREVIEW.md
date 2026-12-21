@@ -1,7 +1,7 @@
-# Developer preview builds
+# Fork preview builds
 
-The fork's **Developer preview** GitHub workflow builds the isolated Developer app. A `vorssaint-preview-*` tag selects the commit to build. The workflow also supports manual dispatch once it is on the default branch. It checks the bundle signature, runs the selftest and focused suites, then uploads an app ZIP, SHA-256 checksum and full Git commit identifier as Actions artifacts. These builds are for testing.
+Tags matching `vorssaint-preview-*` build an Apple Silicon preview through GitHub Actions. The preview uses `Vorssaint.app` and bundle identifier `com.vorssaint.utils`. The workflow validates the name, identifier, signature and self-test, then uploads a ZIP, SHA-256 checksum and source revision.
 
-The workflow includes the LocalSend helper and an Android USB helper that uses the existing Homebrew libmtp runtime on the destination Mac. The preview uses ad-hoc signing. A release or notarized installer requires the existing separate release process.
+The preview includes the LocalSend helper and expects Homebrew libmtp on the receiving Mac for Android USB transfer. It is an ad-hoc-signed testing artifact. Stable and beta releases require the fork’s protected Developer ID signing workflow. A local integrated build can use `VORSSAINT_DEV_MTP=1 VORSSAINT_DEV_LOCALSEND=1 ./build.sh --fork-integrations` with libmtp and Rust 1.97.1 installed. Use `./build.sh --dev` for a separate, isolated developer app.
 
-A local build can use `VORSSAINT_DEV_MTP=1 VORSSAINT_DEV_LOCALSEND=1 ./build.sh --dev` with libmtp and Rust 1.97.1 already installed. The source-preparation script verifies the pinned LocalSend archive before extracting it.
+The shared bundle ID gives the fork the original preferences domain. macOS evaluates the app’s code signature for protected grants. Switching from an upstream-signed installation can require granting permissions once for the fork.

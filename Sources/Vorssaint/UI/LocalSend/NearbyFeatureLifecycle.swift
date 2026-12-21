@@ -5,7 +5,7 @@ import AppKit
 
 enum NearbyFeatureLifecycle {
     static var hasQuickShare: Bool {
-#if VORSSAINT_DEVELOPMENT
+#if VORSSAINT_DEVELOPMENT || VORSSAINT_FORK_INTEGRATIONS
         AppFeature.quickShare.isAvailable && QuickShareCompanion.available
 #else
         false
@@ -13,7 +13,7 @@ enum NearbyFeatureLifecycle {
     }
 
     static func canStage(_ files: [URL]) -> Bool {
-#if VORSSAINT_DEVELOPMENT
+#if VORSSAINT_DEVELOPMENT || VORSSAINT_FORK_INTEGRATIONS
         (hasQuickShare || (AppFeature.localSend.isAvailable && LocalSendSession.available))
             && !files.isEmpty && files.count <= 64 && files.allSatisfy(\.isFileURL)
 #else
@@ -22,25 +22,25 @@ enum NearbyFeatureLifecycle {
     }
 
     static func syncLocalSend() {
-#if VORSSAINT_DEVELOPMENT
+#if VORSSAINT_DEVELOPMENT || VORSSAINT_FORK_INTEGRATIONS
         LocalSendSession.syncFeature()
 #endif
     }
 
     static func syncAndroidTransfer() {
-#if VORSSAINT_DEVELOPMENT
+#if VORSSAINT_DEVELOPMENT || VORSSAINT_FORK_INTEGRATIONS
         AndroidUSBFeature.sync()
 #endif
     }
 
     static func syncQuickShare() {
-#if VORSSAINT_DEVELOPMENT
+#if VORSSAINT_DEVELOPMENT || VORSSAINT_FORK_INTEGRATIONS
         QuickShareCompanion.syncFeature()
 #endif
     }
 }
 
-#if VORSSAINT_DEVELOPMENT
+#if VORSSAINT_DEVELOPMENT || VORSSAINT_FORK_INTEGRATIONS
 enum QuickShareCompanion {
     private static let identifier = "me.grishka.NearDrop"
     private static var appURL: URL? { NSWorkspace.shared.urlForApplication(withBundleIdentifier: identifier) }

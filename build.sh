@@ -29,12 +29,14 @@ trap 'exit 1' INT TERM HUP
 # Flags: --dev builds the local-only "Vorssaint (Developer)" variant (its own
 # bundle id, so it coexists with the official app); --install puts it in /Applications.
 DEV=0
+FORK_INTEGRATIONS=0
 INSTALL=0
 TEST=0
 TEST_ARGS=()
 for arg in "$@"; do
     case "$arg" in
         --dev)     DEV=1 ;;
+        --fork-integrations) FORK_INTEGRATIONS=1 ;;
         --install) INSTALL=1 ;;
         --test)    TEST=1 ;;
         --test-suite=*) TEST=1; TEST_ARGS+=("--suite=${arg#*=}") ;;
@@ -56,6 +58,9 @@ else
     BUILD_VARIANT_FLAGS=()
     APP_OPTIMIZATION_FLAGS=(-O)
     BUILD_CONFIGURATION="release"
+fi
+if (( FORK_INTEGRATIONS )); then
+    BUILD_VARIANT_FLAGS+=(-D VORSSAINT_FORK_INTEGRATIONS)
 fi
 FAN_HELPER_ID="$APP_BUNDLE_ID.fan-control"
 # Now Playing is read through /usr/bin/perl loading this library; see
@@ -758,7 +763,7 @@ STAGE="$STAGE_TMP/$APP_NAME.app"
 mkdir -p "$STAGE/Contents/MacOS" "$STAGE/Contents/Resources" \
     "$STAGE/Contents/Library/LaunchDaemons" "$STAGE/Contents/Library/LaunchServices"
 cp "build/$EXECUTABLE" "$STAGE/Contents/MacOS/$EXECUTABLE"
-if (( DEV )) && [[ "${VORSSAINT_DEV_MTP:-0}" == 1 ]]; then
+if (( DEV || FORK_INTEGRATIONS )) && [[ "${VORSSAINT_DEV_MTP:-0}" == 1 ]]; then
     mtp_library="$(pkg-config --variable=libdir libmtp)/libmtp"
     usb_library="$(pkg-config --variable=libdir libusb-1.0)/libusb-1.0"
     mtp_headers="$(pkg-config --variable=includedir libmtp)"
@@ -772,7 +777,7 @@ if (( DEV )) && [[ "${VORSSAINT_DEV_MTP:-0}" == 1 ]]; then
         "${mtp_libraries[@]}" -liconv -framework IOKit -framework CoreFoundation -framework Security \
         -o "$STAGE/Contents/MacOS/vorssaint-mtp"
 fi
-if (( DEV )) && [[ "${VORSSAINT_DEV_LOCALSEND:-0}" == 1 ]]; then
+if (( DEV || FORK_INTEGRATIONS )) && [[ "${VORSSAINT_DEV_LOCALSEND:-0}" == 1 ]]; then
     ./Tools/prepare-localsend.sh
     localsend_target="$PWD/build/localsend"
     CARGO_TARGET_DIR="$localsend_target" MACOSX_DEPLOYMENT_TARGET=14.0 \
