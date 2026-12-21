@@ -2,14 +2,10 @@
 // Copyright (C) 2026 Vorssaint
 
 import Foundation
-#if VORSSAINT_DEVELOPMENT
 import Security
 import CryptoKit
-#endif
 
 enum FanControlIdentifiers {
-    static let teamID = "3D485NHW29"
-
     #if VORSSAINT_DEVELOPMENT
     static let appBundleID = "com.vorssaint.utils.dev"
     #else
@@ -19,58 +15,38 @@ enum FanControlIdentifiers {
     static let helperID = "\(appBundleID).fan-control"
     static let plistName = "\(helperID).plist"
 
-    static var appCodeRequirement: String {
-        #if VORSSAINT_DEVELOPMENT
-        guard let hash = self.currentLeafCertificateSHA1() else {
-            return "identifier \"\(appBundleID)\" and certificate leaf = H\"0000000000000000000000000000000000000000\""
+    static var appCodeRequirement: String { codeRequirement(identifier: appBundleID) }
+    static var helperCodeRequirement: String { codeRequirement(identifier: helperID) }
+
+    private static func codeRequirement(identifier: String) -> String {
+        let identity = "identifier \"\(identifier)\""
+        let info = currentSigningInformation()
+        #if !VORSSAINT_DEVELOPMENT
+        if let team = info?[kSecCodeInfoTeamIdentifier as String] as? String,
+           team.range(of: "^[A-Z0-9]{10}$", options: .regularExpression) != nil {
+            return "\(identity) and anchor apple generic and certificate leaf[subject.OU] = \"\(team)\""
         }
-        return "identifier \"\(appBundleID)\" and certificate leaf = H\"\(hash)\""
-        #else
-        return "anchor apple generic and certificate leaf[subject.OU] = \"\(teamID)\" and identifier \"\(appBundleID)\""
         #endif
+        if let leaf = (info?[kSecCodeInfoCertificates as String] as? [SecCertificate])?.first {
+            let certificate = SecCertificateCopyData(leaf) as Data
+            let digest = Insecure.SHA1.hash(data: certificate).map { String(format: "%02x", $0) }.joined()
+            return "\(identity) and certificate leaf = H\"\(digest)\""
+        }
+        return "\(identity) and certificate leaf = H\"0000000000000000000000000000000000000000\""
     }
 
-    static var helperCodeRequirement: String {
-        #if VORSSAINT_DEVELOPMENT
-        guard let hash = self.currentLeafCertificateSHA1() else {
-            return "identifier \"\(helperID)\" and certificate leaf = H\"0000000000000000000000000000000000000000\""
-        }
-        return "identifier \"\(helperID)\" and certificate leaf = H\"\(hash)\""
-        #else
-        return "anchor apple generic and certificate leaf[subject.OU] = \"\(teamID)\" and identifier \"\(helperID)\""
-        #endif
-    }
-
-    #if VORSSAINT_DEVELOPMENT
-    private static func currentLeafCertificateSHA1() -> String? {
+    private static func currentSigningInformation() -> [String: Any]? {
         var dynamicCode: SecCode?
-        guard SecCodeCopySelf([], &dynamicCode) == errSecSuccess,
-              let selfCode = dynamicCode else {
-            return nil
-        }
+        guard SecCodeCopySelf([], &dynamicCode) == errSecSuccess, let dynamicCode else { return nil }
 
         var staticCode: SecStaticCode?
-        guard SecCodeCopyStaticCode(selfCode, [], &staticCode) == errSecSuccess,
-              let staticSelfCode = staticCode else {
-            return nil
-        }
+        guard SecCodeCopyStaticCode(dynamicCode, [], &staticCode) == errSecSuccess, let staticCode else { return nil }
 
         var signingInfo: CFDictionary?
-        guard SecCodeCopySigningInformation(staticSelfCode, SecCSFlags(rawValue: kSecCSSigningInformation), &signingInfo) == errSecSuccess,
-              let info = signingInfo as? [String: Any] else {
-            return nil
-        }
-
-        guard let certificates = info[kSecCodeInfoCertificates as String] as? [SecCertificate],
-              let leaf = certificates.first else {
-            return nil
-        }
-
-        let data = SecCertificateCopyData(leaf) as Data
-        let digest = Insecure.SHA1.hash(data: data)
-        return digest.map { String(format: "%02x", $0) }.joined()
+        guard SecCodeCopySigningInformation(staticCode, SecCSFlags(rawValue: kSecCSSigningInformation), &signingInfo)
+            == errSecSuccess else { return nil }
+        return signingInfo as? [String: Any]
     }
-    #endif
 }
 
 @objc protocol FanControlXPCProtocol {

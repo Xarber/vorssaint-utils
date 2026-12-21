@@ -1142,6 +1142,11 @@ enum UpdateFeatureTests {
         suite.expect(!UpdateInstallerSupport.runsFromImmutableLocation(appPath: "/Volumes/ExternalSSD/Vorssaint.app",
                                                                  volumeIsReadOnly: { _ in false }),
                "apps on a writable external volume stay updatable in place")
+        let forkInstaller = UpdateInstallerSupport.installerScript(teamIdentifier: "ABCD123456")
+        suite.expect(forkInstaller.components(separatedBy: "ABCD123456").count == 3,
+                     "the selected fork signer verifies both the disk image and the replacement app")
+        suite.expect(UpdateInstallerSupport.installerScript(teamIdentifier: "invalid").contains("UPDATE_SIGNER_UNCONFIGURED"),
+                     "invalid signing configuration cannot create a usable installer requirement")
         let installerScript = UpdateInstallerSupport.installerScript()
         for step in ["fail-dmg-verify", "fail-tempdir", "fail-mount", "fail-no-app-in-dmg",
                      "fail-copy", "fail-version", "fail-verify", "fail-swap", "note ok"] {
@@ -1324,8 +1329,8 @@ enum UpdateFeatureTests {
                "the beta channel offers the hotfix while the stable channel ignores it")
 
         // Release candidate selection
-        let dummyDMG = URL(string: "https://github.com/vorssaint/vorssaint-utils/releases/download/v3.3.4/Vorssaint.dmg")!
-        let dummyBetaDMG = URL(string: "https://github.com/vorssaint/vorssaint-utils/releases/download/v3.3.4-beta.1/Vorssaint.dmg")!
+        let dummyDMG = URL(string: "https://github.com/Xarber/vorssaint-utils/releases/download/v3.3.4/Vorssaint.dmg")!
+        let dummyBetaDMG = URL(string: "https://github.com/Xarber/vorssaint-utils/releases/download/v3.3.4-beta.1/Vorssaint.dmg")!
 
         let candidateList = [
             UpdateServiceSupport.ReleaseCandidate(tagName: "v3.3.4-beta.1", isPrerelease: true, isDraft: false, dmgURL: dummyBetaDMG, dmgExpectedBytes: 1000, body: "Beta notes"),
